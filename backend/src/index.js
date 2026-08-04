@@ -17,6 +17,7 @@ const isProd = process.env.NODE_ENV === 'production';
 
 const allowedOrigins = [
   'http://localhost:5173',
+  'https://leanfuel-psi.vercel.app',
   process.env.CLIENT_URL,
   process.env.FRONTEND_URL,
 ].filter(Boolean);
@@ -51,7 +52,7 @@ async function start() {
 
   try {
     await connectDB(MONGODB_URI);
-    app.listen(PORT, () => {
+    app.listen(PORT, '0.0.0.0',() => {
       console.log(`LeanFuel API running on http://localhost:${PORT}`);
       console.log(`Allowed frontend origins: ${allowedOrigins.join(', ') || 'none set'}`);
     });
