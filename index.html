@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <meta name="theme-color" content="#F5F5F7"/>
+  <link rel="manifest" href="manifest.webmanifest"/>
+  <title>LeanFuel</title>
+  <style>
+    :root{
+      --bg:#F5F5F7;
+      --card:#FFFFFF;
+      --text:#111111;
+      --muted:#6E6E73;
+      --line:#E7E7EA;
+      --green:#228B22;
+      --green-soft:#EAF5EA;
+      --red:#C83E3E;
+      --shadow:0 8px 30px rgba(0,0,0,.06);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,Segoe UI,sans-serif;
+    }
+    button,input,select{font:inherit}
+    .app{
+      width:min(100%,520px);
+      min-height:100vh;
+      margin:auto;
+      padding:calc(14px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
+    }
+    header{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      padding:8px 2px 14px;
+    }
+    .brand{font-size:30px;font-weight:800;letter-spacing:-.7px;margin:0}
+    .date{font-size:14px;color:var(--muted);margin-top:4px}
+    .icon-btn{
+      border:0;background:var(--card);width:42px;height:42px;border-radius:14px;
+      box-shadow:var(--shadow);font-size:18px
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:18px;
+      margin:12px 0;
+      box-shadow:var(--shadow);
+    }
+    .summary{
+      display:grid;
+      grid-template-columns:1.25fr .75fr;
+      gap:12px;
+      align-items:center;
+    }
+    .label{font-size:13px;color:var(--muted)}
+    .hero-number{font-size:42px;font-weight:800;letter-spacing:-1.2px;line-height:1}
+    .hero-unit{font-size:15px;color:var(--muted);margin-top:6px}
+    .remaining{
+      background:var(--green-soft);
+      color:var(--green);
+      border-radius:20px;
+      padding:16px;
+      text-align:center;
+    }
+    .remaining b{display:block;font-size:26px}
+    .remaining span{font-size:12px}
+    .progress{
+      height:10px;background:#ECECEF;border-radius:999px;overflow:hidden;margin-top:16px
+    }
+    .fill{height:100%;background:var(--green);width:0;border-radius:999px}
+    .metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .metric .value{font-size:28px;font-weight:800;margin-top:4px}
+    .metric .small{font-size:12px;color:var(--muted);margin-top:2px}
+    .section-title{
+      display:flex;justify-content:space-between;align-items:center;
+      margin:20px 2px 8px;
+    }
+    .section-title h2{margin:0;font-size:20px}
+    .link-btn{border:0;background:none;color:var(--green);font-weight:700}
+    .meal{
+      display:flex;justify-content:space-between;gap:12px;align-items:center;
+      padding:14px 0;border-bottom:1px solid var(--line)
+    }
+    .meal:last-child{border-bottom:0}
+    .meal-name{font-weight:700}
+    .meal-sub{font-size:12px;color:var(--muted);margin-top:3px}
+    .meal-kcal{text-align:right;font-weight:700}
+    .delete{display:block;border:0;background:none;color:var(--red);font-size:11px;margin-top:4px;margin-left:auto}
+    .water-row{display:flex;gap:10px;margin-top:14px}
+    .btn{
+      border:0;border-radius:16px;padding:14px 16px;font-weight:800
+    }
+    .btn-primary{background:var(--green);color:#fff}
+    .btn-secondary{background:#F1F1F3;color:var(--text)}
+    .water-row .btn{flex:1}
+    .fab{
+      position:fixed;left:50%;transform:translateX(-50%);
+      bottom:calc(78px + env(safe-area-inset-bottom));
+      width:min(488px,calc(100% - 32px));
+      background:var(--green);color:#fff;border:0;border-radius:18px;
+      padding:16px;font-weight:800;font-size:16px;
+      box-shadow:0 14px 36px rgba(34,139,34,.28)
+    }
+    nav{
+      position:fixed;left:50%;transform:translateX(-50%);bottom:0;
+      width:min(520px,100%);
+      display:grid;grid-template-columns:repeat(3,1fr);
+      background:rgba(255,255,255,.94);
+      border-top:1px solid var(--line);
+      backdrop-filter:blur(18px);
+      padding:8px 14px calc(8px + env(safe-area-inset-bottom));
+    }
+    nav button{border:0;background:none;color:var(--muted);padding:10px 4px;font-size:12px}
+    nav button.active{color:var(--green);font-weight:800}
+    .hidden{display:none!important}
+    dialog{border:0;padding:0;background:transparent;width:min(500px,calc(100% - 24px));color:var(--text)}
+    dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(4px)}
+    .sheet{
+      background:var(--card);border-radius:26px;padding:20px;max-height:88vh;overflow:auto
+    }
+    .sheet-head{display:flex;justify-content:space-between;align-items:center}
+    .close{border:0;background:#F1F1F3;width:34px;height:34px;border-radius:50%;font-size:18px}
+    label{display:block;font-size:12px;color:var(--muted);margin:14px 0 6px}
+    input,select{
+      width:100%;border:1px solid var(--line);background:#FAFAFB;color:var(--text);
+      border-radius:14px;padding:13px
+    }
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .history-row{
+      display:grid;grid-template-columns:1.3fr .8fr .8fr;
+      gap:8px;padding:13px 0;border-bottom:1px solid var(--line);font-size:13px
+    }
+    .history-row.head{color:var(--muted);font-size:11px}
+    .empty{color:var(--muted);font-size:13px}
+    .goal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .notice{font-size:12px;color:var(--muted);line-height:1.5}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1 class="brand">LeanFuel</h1>
+      <div class="date" id="todayDate"></div>
+    </div>
+    <button class="icon-btn" onclick="openSettings()">⚙️</button>
+  </header>
+
+  <main id="homeView">
+    <section class="card">
+      <div class="summary">
+        <div>
+          <div class="label">Calories</div>
+          <div class="hero-number"><span id="caloriesUsed">0</span></div>
+          <div class="hero-unit">of <span id="calorieGoal">2000</span> kcal</div>
+        </div>
+        <div class="remaining">
+          <b id="caloriesLeft">2000</b>
+          <span>kcal left</span>
+        </div>
+      </div>
+      <div class="progress"><div class="fill" id="calorieFill"></div></div>
+    </section>
+
+    <section class="metrics">
+      <div class="card metric">
+        <div class="label">Protein</div>
+        <div class="value"><span id="proteinUsed">0</span>g</div>
+        <div class="small">Goal <span id="proteinGoal">135</span>g</div>
+        <div class="progress"><div class="fill" id="proteinFill"></div></div>
+      </div>
+      <div class="card metric">
+        <div class="label">Water</div>
+        <div class="value"><span id="waterUsed">0</span>L</div>
+        <div class="small">Goal <span id="waterGoal">3.5</span>L</div>
+        <div class="progress"><div class="fill" id="waterFill"></div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title" style="margin-top:0"><h2>Water</h2><span class="label">Quick log</span></div>
+      <div class="water-row">
+        <button class="btn btn-secondary" onclick="addWater(.25)">+250 ml</button>
+        <button class="btn btn-secondary" onclick="addWater(.5)">+500 ml</button>
+        <button class="btn btn-secondary" onclick="addWater(-.25)">Undo</button>
+      </div>
+    </section>
+
+    <div class="section-title">
+      <h2>Today’s meals</h2>
+      <button class="link-btn" onclick="openMeal()">Add meal</button>
+    </div>
+    <section class="card" id="mealList"><div class="empty">No meals added yet.</div></section>
+
+    <button class="fab" onclick="openMeal()">＋ Add Meal</button>
+  </main>
+
+  <main id="historyView" class="hidden">
+    <section class="card">
+      <div class="section-title" style="margin-top:0"><h2>Recent days</h2></div>
+      <div class="history-row head"><span>Date</span><span>Calories</span><span>Protein</span></div>
+      <div id="historyList"></div>
+    </section>
+  </main>
+
+  <main id="settingsView" class="hidden">
+    <section class="card">
+      <div class="section-title" style="margin-top:0"><h2>Your goals</h2></div>
+      <div class="goal-grid">
+        <div><label>Calories</label><input id="setCalories" type="number"></div>
+        <div><label>Protein (g)</label><input id="setProtein" type="number"></div>
+        <div><label>Water (L)</label><input id="setWater" type="number" step=".1"></div>
+        <div><label>Current weight</label><input id="setWeight" type="number" step=".1"></div>
+      </div>
+      <label>Target weight</label>
+      <input id="setTargetWeight" type="number" step=".1">
+      <button class="btn btn-primary" style="width:100%;margin-top:16px" onclick="saveSettings()">Save goals</button>
+    </section>
+
+    <section class="card">
+      <div class="section-title" style="margin-top:0"><h2>Your data</h2></div>
+      <button class="btn btn-secondary" style="width:100%;margin-bottom:10px" onclick="exportData()">Export backup</button>
+      <label class="btn btn-secondary" style="display:block;text-align:center;margin:0">
+        Import backup
+        <input type="file" accept=".json" onchange="importData(event)" style="display:none">
+      </label>
+      <button class="btn btn-secondary" style="width:100%;margin-top:10px;color:var(--red)" onclick="resetData()">Reset all data</button>
+      <p class="notice">Your records stay in this browser unless you export them.</p>
+    </section>
+  </main>
+</div>
+
+<nav>
+  <button class="active" data-view="homeView">Today</button>
+  <button data-view="historyView">History</button>
+  <button data-view="settingsView">Settings</button>
+</nav>
+
+<dialog id="mealDialog">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div><h2 style="margin:0">Add Meal</h2><div class="notice">Fast logging for your usual foods.</div></div>
+      <button class="close" onclick="mealDialog.close()">×</button>
+    </div>
+
+    <label>Meal</label>
+    <select id="mealType">
+      <option>Breakfast</option>
+      <option>Lunch</option>
+      <option>Evening Snack</option>
+      <option>Dinner</option>
+    </select>
+
+    <label>Food</label>
+    <select id="foodPreset" onchange="presetChanged()"></select>
+
+    <div id="customFields" class="hidden">
+      <label>Food name</label>
+      <input id="customName" placeholder="e.g. Idli">
+      <div class="row">
+        <div><label>Calories / serving</label><input id="customCalories" type="number"></div>
+        <div><label>Protein / serving</label><input id="customProtein" type="number" step=".1"></div>
+      </div>
+    </div>
+
+    <label id="quantityLabel">Quantity</label>
+    <input id="quantity" type="number" step=".1" value="1">
+
+    <button class="btn btn-primary" style="width:100%;margin-top:16px" onclick="addMeal()">Save meal</button>
+  </div>
+</dialog>
+
+<script>
+const foods = [
+  {name:"Boiled Egg", calories:78, protein:6.3, serving:"1 egg"},
+  {name:"Roti", calories:100, protein:3, serving:"1 medium"},
+  {name:"Chicken Breast", calories:165, protein:31, serving:"100 g cooked"},
+  {name:"Paneer", calories:265, protein:18, serving:"100 g"},
+  {name:"Curd", calories:61, protein:3.5, serving:"100 g"},
+  {name:"Banana", calories:105, protein:1.3, serving:"1 medium"},
+  {name:"Cooked Rice", calories:130, protein:2.7, serving:"100 g cooked"},
+  {name:"Soya Chunks", calories:173, protein:26, serving:"50 g dry"},
+  {name:"Custom Food", calories:0, protein:0, serving:"custom"}
+];
+
+const defaults = {
+  settings:{calories:2000,protein:135,water:3.5,currentWeight:86,targetWeight:68},
+  days:{}
+};
+
+let db = load();
+const mealDialog = document.getElementById("mealDialog");
+
+function load(){
+  try{return JSON.parse(localStorage.getItem("leanFuelDB")) || structuredClone(defaults)}
+  catch{return structuredClone(defaults)}
+}
+function save(){
+  localStorage.setItem("leanFuelDB",JSON.stringify(db));
+  render();
+}
+function dateKey(d=new Date()){
+  const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");
+  return `${y}-${m}-${day}`;
+}
+function ensureDay(k=dateKey()){
+  if(!db.days[k]) db.days[k]={meals:[],water:0,weight:null};
+  return db.days[k];
+}
+function totals(day){
+  return day.meals.reduce((a,m)=>({cal:a.cal+m.totalCalories,pro:a.pro+m.totalProtein}),{cal:0,pro:0});
+}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function render(){
+  const day=ensureDay(),t=totals(day),s=db.settings;
+  todayDate.textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
+  caloriesUsed.textContent=Math.round(t.cal);
+  calorieGoal.textContent=s.calories;
+  caloriesLeft.textContent=Math.max(0,Math.round(s.calories-t.cal));
+  proteinUsed.textContent=t.pro.toFixed(1);
+  proteinGoal.textContent=s.protein;
+  waterUsed.textContent=day.water.toFixed(2).replace(/\.00$/,"");
+  waterGoal.textContent=s.water;
+  calorieFill.style.width=Math.min(100,(t.cal/s.calories)*100)+"%";
+  proteinFill.style.width=Math.min(100,(t.pro/s.protein)*100)+"%";
+  waterFill.style.width=Math.min(100,(day.water/s.water)*100)+"%";
+
+  mealList.innerHTML=day.meals.length
+    ? day.meals.map((m,i)=>`
+      <div class="meal">
+        <div>
+          <div class="meal-name">${esc(m.name)}</div>
+          <div class="meal-sub">${m.meal} · ${m.quantity} × ${m.serving}</div>
+        </div>
+        <div class="meal-kcal">
+          ${Math.round(m.totalCalories)} kcal
+          <div class="meal-sub">${m.totalProtein.toFixed(1)}g protein</div>
+          <button class="delete" onclick="deleteMeal(${i})">Delete</button>
+        </div>
+      </div>`).join("")
+    : '<div class="empty">No meals added yet.</div>';
+
+  setCalories.value=s.calories;
+  setProtein.value=s.protein;
+  setWater.value=s.water;
+  setWeight.value=s.currentWeight;
+  setTargetWeight.value=s.targetWeight;
+  renderHistory();
+}
+
+function openMeal(){mealDialog.showModal()}
+function openSettings(){
+  switchView("settingsView");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.view==="settingsView"));
+}
+function presetChanged(){
+  const custom=foodPreset.value==="Custom Food";
+  customFields.classList.toggle("hidden",!custom);
+  const f=foods.find(x=>x.name===foodPreset.value);
+  quantityLabel.textContent=custom?"Quantity / servings":`Quantity (${f.serving} each)`;
+}
+function addMeal(){
+  const custom=foodPreset.value==="Custom Food";
+  const f=custom
+    ? {name:customName.value.trim(),calories:+customCalories.value,protein:+customProtein.value,serving:"custom serving"}
+    : foods.find(x=>x.name===foodPreset.value);
+  const q=+quantity.value;
+  if(!f.name || !q || q<=0 || f.calories<0 || f.protein<0){alert("Enter valid meal details.");return}
+  ensureDay().meals.push({
+    meal:mealType.value,
+    name:f.name,
+    serving:f.serving,
+    quantity:q,
+    totalCalories:f.calories*q,
+    totalProtein:f.protein*q
+  });
+  mealDialog.close();
+  customName.value="";
+  customCalories.value="";
+  customProtein.value="";
+  quantity.value=1;
+  save();
+}
+function deleteMeal(i){ensureDay().meals.splice(i,1);save()}
+function addWater(v){
+  const d=ensureDay();
+  d.water=Math.max(0,Math.round((d.water+v)*100)/100);
+  save();
+}
+function saveSettings(){
+  db.settings={
+    calories:+setCalories.value||2000,
+    protein:+setProtein.value||135,
+    water:+setWater.value||3.5,
+    currentWeight:+setWeight.value||86,
+    targetWeight:+setTargetWeight.value||68
+  };
+  ensureDay().weight=db.settings.currentWeight;
+  save();
+  alert("Goals saved.");
+}
+function renderHistory(){
+  const rows=[];
+  for(let i=0;i<28;i++){
+    const d=new Date();d.setDate(d.getDate()-i);
+    const k=dateKey(d),day=db.days[k];
+    if(!day) continue;
+    const t=totals(day);
+    rows.push(`<div class="history-row"><span>${d.toLocaleDateString(undefined,{day:"numeric",month:"short"})}</span><span>${Math.round(t.cal)}</span><span>${t.pro.toFixed(0)}g</span></div>`);
+  }
+  historyList.innerHTML=rows.join("")||'<div class="empty" style="padding-top:12px">No history yet.</div>';
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=`leanfuel-backup-${dateKey()}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importData(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{db=JSON.parse(r.result);save();alert("Backup imported.")}catch{alert("Invalid backup file.")}};
+  r.readAsText(f);
+}
+function resetData(){
+  if(confirm("Delete all LeanFuel data?")){
+    db=structuredClone(defaults);
+    save();
+  }
+}
+function switchView(id){
+  ["homeView","historyView","settingsView"].forEach(v=>document.getElementById(v).classList.toggle("hidden",v!==id));
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  switchView(b.dataset.view);
+});
+
+foodPreset.innerHTML=foods.map(f=>`<option>${f.name}</option>`).join("");
+presetChanged();
+render();
+
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
